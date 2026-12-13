@@ -188,6 +188,10 @@ select:focus-visible {
 .primary span {
   margin-left: 22px;
 }
+.toggle-on {
+  border-color: #44614e;
+  color: var(--mint);
+}
 #notice {
   font-size: 11px;
   line-height: 1.5;

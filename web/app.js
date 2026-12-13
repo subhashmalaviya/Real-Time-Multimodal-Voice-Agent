@@ -29,6 +29,7 @@ let inputKind = "audio",
 let sessionMode = "mock",
   inputPump = false,
   lastError = null,
+  echoGuard = true,
   playbackTailUntil = 0,
   lastSpeakerRms = 0;
 const micPreroll = [],
@@ -467,6 +468,11 @@ async function enableDevices() {
       performance.now() - Math.max(0, audio.currentTime - data.endTime) * 1000;
     const playing = isPlaybackActive();
     syncCapturePlayback();
+    if (echoGuard && playing) {
+      micPreroll.length = 0;
+      sendPCM(SILENCE_PCM, endTime);
+      return;
+    }
     if (data.started && (generationActive || sources.length)) {
       interrupt("local voice onset");
       for (const frame of micPreroll) sendPCM(frame.pcm, frame.endTime);
@@ -612,6 +618,31 @@ $("devices").onclick = safe(enableDevices);
 $("demo").onclick = safe(guidedDemo);
 $("disconnect").onclick = disconnect;
 $("interrupt").onclick = () => interrupt();
+$("echo-guard").onclick = () => {
+  echoGuard = !echoGuard;
+  $("echo-guard").textContent = echoGuard ? "Echo guard: ON" : "Hands-free barge-in";
+  $("echo-guard").setAttribute("aria-pressed", String(echoGuard));
+  $("echo-guard").classList.toggle("toggle-on", echoGuard);
+  log(
+    echoGuard
+      ? "Echo guard ON · mic muted during speaker playback (use Interrupt button or Space)"
+      : "Hands-free barge-in ON · voice interrupts playback (headphones recommended)",
+  );
+};
+window.addEventListener("keydown", (event) => {
+  if (
+    event.code === "Space" &&
+    !event.repeat &&
+    ready &&
+    (generationActive || sources.length) &&
+    !["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(
+      document.activeElement?.tagName,
+    )
+  ) {
+    event.preventDefault();
+    interrupt("keyboard");
+  }
+});
 $("export").onclick = exportMetrics;
 $("prompt-form").onsubmit = (event) => {
   event.preventDefault();

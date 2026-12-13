@@ -34,8 +34,8 @@
       80
     ],
     "known_changes_retained": 5,
-    "processing_ms_p50": 2.868966499590897,
-    "processing_ms_p95": 4.501344850723398,
+    "processing_ms_p50": 2.9870009966543876,
+    "processing_ms_p95": 4.181270701519679,
     "scope": "Synthetic color changes and small motion only; not semantic object/event recall"
   },
   "vad": {

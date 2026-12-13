@@ -38,10 +38,10 @@ class VoiceDetector:
         # WebRTC can classify a noise-floor transition as speech during startup.
         # A conservative adaptive energy floor suppresses that common false onset.
         # Once speech begins, a lower release threshold preserves quiet phonemes.
-        threshold = max(0.003, self.noise_rms * 1.2) if self.active else max(0.006, self.noise_rms * 2.5)
+        threshold = max(0.004, self.noise_rms * 1.5) if self.active else max(0.016, self.noise_rms * 3.0)
         voiced = raw_speech and rms > threshold
         if not voiced and not self.active:
-            self.noise_rms = 0.95 * self.noise_rms + 0.05 * min(rms, 0.03)
+            self.noise_rms = 0.95 * self.noise_rms + 0.05 * min(rms, 0.04)
         return voiced
 
     def feed(self, pcm: bytes, client_ms: float) -> VadEvent:
