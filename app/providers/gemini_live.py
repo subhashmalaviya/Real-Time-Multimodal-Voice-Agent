@@ -2,6 +2,7 @@
 import asyncio
 import base64
 import json
+import logging
 from collections import deque
 
 import numpy as np
@@ -9,6 +10,8 @@ from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosed
 
 from app.config import settings
+
+logger = logging.getLogger("pulse.gemini")
 
 SYSTEM_PROMPT = (
     "You are Pulse, a concise visual voice assistant. Respond in one or two short sentences. "
@@ -57,7 +60,7 @@ class GeminiLiveProvider:
         async with self.send_lock:
             await self.ws.send(json.dumps(event))
 
-    def _build_setup(self, model: str, include_thinking: bool) -> dict:
+    def _build_setup(self, model: str, include_extras: bool) -> dict:
         generation_config = {
             "responseModalities": ["AUDIO"],
             "speechConfig": {
@@ -66,24 +69,27 @@ class GeminiLiveProvider:
                 }
             },
         }
-        if include_thinking:
+        setup = {
+            "model": model,
+            "generationConfig": generation_config,
+            "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+            "realtimeInputConfig": {
+                "automaticActivityDetection": {"disabled": True}
+            },
+            "inputAudioTranscription": {},
+            "outputAudioTranscription": {},
+        }
+        if include_extras:
             thinking = _thinking_config(model)
             if thinking:
                 generation_config["thinkingConfig"] = thinking
-        return {
-            "setup": {
-                "model": model,
-                "generationConfig": generation_config,
-                "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-                "realtimeInputConfig": {
-                    "automaticActivityDetection": {"disabled": True}
-                },
-                "inputAudioTranscription": {},
-                "outputAudioTranscription": {},
+            setup["contextWindowCompression"] = {
+                "triggerTokens": 12000,
+                "slidingWindow": {"targetTokens": 4000},
             }
-        }
+        return {"setup": setup}
 
-    async def _connect_once(self, url: str, model: str, include_thinking: bool):
+    async def _connect_once(self, url: str, model: str, include_extras: bool):
         self.ws = await connect(
             url,
             additional_headers={"x-goog-api-key": settings.gemini_api_key},
@@ -91,7 +97,7 @@ class GeminiLiveProvider:
             max_queue=16,
             open_timeout=15,
         )
-        await self.send(self._build_setup(model, include_thinking))
+        await self.send(self._build_setup(model, include_extras))
         async with asyncio.timeout(15):
             while True:
                 event = json.loads(await self.ws.recv())
@@ -111,12 +117,13 @@ class GeminiLiveProvider:
             "google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
         )
         try:
-            await self._connect_once(url, model, include_thinking=True)
-        except (ConnectionClosed, RuntimeError):
+            await self._connect_once(url, model, include_extras=True)
+        except (ConnectionClosed, RuntimeError) as error:
+            logger.warning("Gemini setup with low-latency extras rejected (%s); retrying base setup", error)
             if self.ws:
                 await self.ws.close()
                 self.ws = None
-            await self._connect_once(url, model, include_thinking=False)
+            await self._connect_once(url, model, include_extras=False)
         self.reader = asyncio.create_task(self._read())
 
     async def append_audio(self, pcm):

@@ -70,6 +70,7 @@ async def test_gemini_setup_audio_resample_and_video(monkeypatch):
     setup = socket.sent[0]["setup"]
     assert setup["model"] == "models/gemini-3.1-flash-live-preview"
     assert setup["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "MINIMAL"}
+    assert setup["contextWindowCompression"]["slidingWindow"]["targetTokens"] == 4000
     assert setup["realtimeInputConfig"]["automaticActivityDetection"]["disabled"] is True
     assert setup["generationConfig"]["responseModalities"] == ["AUDIO"]
 
