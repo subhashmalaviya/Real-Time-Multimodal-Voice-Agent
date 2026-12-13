@@ -1,0 +1,117 @@
+{
+  "passed": true,
+  "scope": "Chromium fake microphone and camera through real getUserMedia and AudioWorklet; not physical hardware",
+  "errors": [],
+  "metrics": [
+    {
+      "name": "visual_selection",
+      "value": 1,
+      "epoch": 0,
+      "mode": "mock",
+      "at": 270.80000000074506,
+      "seen": 1,
+      "filtered_pct": 0
+    },
+    {
+      "name": "visual_selection",
+      "value": 1,
+      "epoch": 0,
+      "mode": "mock",
+      "at": 767.3000000007451,
+      "seen": 2,
+      "filtered_pct": 50
+    },
+    {
+      "name": "visual_selection",
+      "value": 2,
+      "epoch": 0,
+      "mode": "mock",
+      "at": 1282,
+      "seen": 3,
+      "filtered_pct": 33.3
+    },
+    {
+      "name": "visual_selection",
+      "value": 2,
+      "epoch": 0,
+      "mode": "mock",
+      "at": 1776.199999999255,
+      "seen": 4,
+      "filtered_pct": 50
+    },
+    {
+      "name": "visual_selection",
+      "value": 2,
+      "epoch": 0,
+      "mode": "mock",
+      "at": 2282.300000000745,
+      "seen": 5,
+      "filtered_pct": 60
+    },
+    {
+      "name": "visual_selection",
+      "value": 2,
+      "epoch": 0,
+      "mode": "mock",
+      "at": 2777.599999997765,
+      "seen": 6,
+      "filtered_pct": 66.7
+    },
+    {
+      "name": "visual_selection",
+      "value": 2,
+      "epoch": 1,
+      "mode": "mock",
+      "at": 3275.39999999851,
+      "seen": 7,
+      "filtered_pct": 71.4
+    },
+    {
+      "name": "endpoint_to_server_audio_ms",
+      "value": 61.98,
+      "epoch": 1,
+      "mode": "mock",
+      "at": 3318.89999999851
+    },
+    {
+      "name": "ttfab_detected_end_ms",
+      "value": 238.27499999850988,
+      "epoch": 1,
+      "mode": "mock",
+      "at": 3320.099999997765
+    },
+    {
+      "name": "visual_selection",
+      "value": 2,
+      "epoch": 1,
+      "mode": "mock",
+      "at": 3768.199999999255,
+      "seen": 8,
+      "filtered_pct": 75
+    },
+    {
+      "name": "visual_selection",
+      "value": 2,
+      "epoch": 1,
+      "mode": "mock",
+      "at": 4275.39999999851,
+      "seen": 9,
+      "filtered_pct": 77.8
+    },
+    {
+      "name": "local_stop_dispatch_ms",
+      "value": 0,
+      "epoch": 1,
+      "mode": "mock",
+      "at": 4398.39999999851,
+      "source": "button"
+    },
+    {
+      "name": "cancel_ack_rtt_ms",
+      "value": 1,
+      "epoch": 1,
+      "mode": "mock",
+      "at": 4399.5
+    }
+  ]
+}

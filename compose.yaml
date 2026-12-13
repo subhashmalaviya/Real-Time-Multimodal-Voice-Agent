@@ -1,0 +1,11 @@
+services:
+  pulse:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-realtime}
+      OPENAI_VOICE: ${OPENAI_VOICE:-marin}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}
+    restart: unless-stopped

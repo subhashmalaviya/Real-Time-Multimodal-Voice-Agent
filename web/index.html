@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pulse · Multimodal voice lab</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/" aria-label="Pulse home"
+        ><span class="brand-icon">∿</span> pulse<span class="brand-sub"
+          >MULTIMODAL VOICE LAB</span
+        ></a
+      ><span class="challenge">TOPCODER / STREAMING SYSTEMS</span
+      ><span id="connection" class="pill">● OFFLINE</span>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <div class="eyebrow">SEE. LISTEN. RESPOND.</div>
+          <h1>A conversation that<br />keeps up with you.</h1>
+          <p>Continuous vision. Streaming speech. Room to interrupt.</p>
+        </div>
+        <div class="intro-note">
+          <span class="tiny-label">DESIGNED FOR</span
+          ><strong>&lt; 500 <small>ms</small></strong
+          ><span>utterance end → first audio byte</span
+          ><em>Target, not a guaranteed result</em>
+        </div>
+      </section>
+      <section class="controls">
+        <div>
+          <label for="mode">Session mode</label
+          ><select id="mode">
+            <option value="mock">Offline simulation</option>
+            <option value="live">Live model · API key required</option>
+          </select>
+        </div>
+        <button id="connect" class="primary">
+          Start session <span>↗</span></button
+        ><button id="demo">Run guided simulation</button
+        ><button id="devices">Enable camera & mic</button
+        ><button id="disconnect" disabled>Disconnect</button>
+      </section>
+      <div id="notice" role="status">
+        Offline mode uses prerecorded speech and a simple color heuristic. Live
+        mode enables spoken questions and multimodal reasoning.
+      </div>
+      <section class="workspace">
+        <div class="vision-panel panel">
+          <div class="panel-heading">
+            <h2><span class="status-dot"></span> Visual context</h2>
+            <span id="source-label">SYNTHETIC SCENE</span>
+          </div>
+          <div class="viewport">
+            <canvas id="scene" width="640" height="480"></canvas
+            ><video id="camera" autoplay muted playsinline hidden></video>
+            <div class="viewport-top">
+              <span class="overlay-pill">CONTINUOUS INPUT</span
+              ><span id="frame-count" class="overlay-pill">0 FRAMES</span>
+            </div>
+            <div class="viewport-bottom">
+              <div>
+                <span class="tiny-label">CURRENT OBSERVATION</span
+                ><strong id="vision-state">Waiting for a session</strong>
+              </div>
+              <span class="crosshair">⌖</span>
+            </div>
+          </div>
+          <div class="scene-controls">
+            <span>Test a scene change</span
+            ><button
+              data-color="red"
+              class="swatch red active"
+              aria-label="Red scene"
+            ></button
+            ><button
+              data-color="green"
+              class="swatch green"
+              aria-label="Green scene"
+            ></button
+            ><button
+              data-color="blue"
+              class="swatch blue"
+              aria-label="Blue scene"
+            ></button
+            ><span id="filter-stat">0% filtered</span>
+          </div>
+        </div>
+        <div class="conversation panel">
+          <div class="panel-heading">
+            <h2>Conversation</h2>
+            <span id="agent-state">IDLE</span>
+          </div>
+          <div id="transcript" class="transcript" aria-live="polite">
+            <div class="empty">
+              <span>∿</span>
+              <h3>Go ahead. I’m listening.</h3>
+              <p>
+                Start a session, then enable your devices.<br />Or run the
+                guided offline simulation.
+              </p>
+            </div>
+          </div>
+          <div class="voice-strip">
+            <div id="waveform" class="waveform"></div>
+            <div>
+              <strong id="voice-status">Ready when you are</strong
+              ><span id="voice-detail">24 kHz PCM · 20 ms input frames</span>
+            </div>
+            <button id="interrupt" class="stop" disabled>■ Interrupt</button>
+          </div>
+          <form id="prompt-form">
+            <input
+              id="prompt"
+              placeholder="Ask about the scene…"
+              maxlength="2000"
+              aria-label="Message"
+            /><button type="submit" aria-label="Send message">↑</button>
+          </form>
+        </div>
+      </section>
+      <section class="metrics">
+        <div class="metric">
+          <span>FIRST AUDIO BYTE</span
+          ><strong id="ttfab">—<small> ms</small></strong>
+          <p id="ttfab-note">Measured from detected speech end</p>
+        </div>
+        <div class="metric">
+          <span>LOCAL PLAYBACK STOP</span
+          ><strong id="barge">—<small> ms</small></strong>
+          <p>Detection → playback flush dispatch</p>
+        </div>
+        <div class="metric">
+          <span>VISUAL FRAMES KEPT</span
+          ><strong id="retention">0<small> / 0</small></strong>
+          <p>Scene changes + periodic refresh</p>
+        </div>
+        <div class="metric">
+          <span>CONNECTION RTT</span
+          ><strong id="rtt">—<small> ms</small></strong>
+          <p>Browser ↔ application server</p>
+        </div>
+      </section>
+      <section class="pipeline panel">
+        <div class="panel-heading">
+          <h2>Inside the stream</h2>
+          <button id="export" class="text-button">
+            Export session metrics ↓
+          </button>
+        </div>
+        <div class="flow">
+          <div><b>01</b><strong>Capture</strong><span>Mic + camera</span></div>
+          <i>→</i>
+          <div>
+            <b>02</b><strong>Filter</strong><span>VAD + scene changes</span>
+          </div>
+          <i>→</i>
+          <div>
+            <b>03</b><strong>Reason</strong
+            ><span id="provider-label">Offline simulation</span>
+          </div>
+          <i>→</i>
+          <div>
+            <b>04</b><strong>Stream</strong><span>PCM audio chunks</span>
+          </div>
+        </div>
+        <div id="events" class="events" aria-label="Event log">
+          System ready. Start a session to inspect events.
+        </div>
+      </section>
+      <footer>
+        <span>PULSE / REAL-TIME MULTIMODAL VOICE AGENT</span
+        ><span>Latency is measured. Targets are evaluated.</span>
+      </footer>
+    </main>
+    <script type="module" src="/static/app.js"></script>
+  </body>
+</html>
