@@ -8,7 +8,7 @@
       "value": 1,
       "epoch": 0,
       "mode": "mock",
-      "at": 286.29999999701977,
+      "at": 278.70000000298023,
       "seen": 1,
       "filtered_pct": 0
     },
@@ -17,7 +17,7 @@
       "value": 1,
       "epoch": 0,
       "mode": "mock",
-      "at": 794.8999999985099,
+      "at": 783.3999999985099,
       "seen": 2,
       "filtered_pct": 50
     },
@@ -26,7 +26,7 @@
       "value": 2,
       "epoch": 0,
       "mode": "mock",
-      "at": 1297,
+      "at": 1285,
       "seen": 3,
       "filtered_pct": 33.3
     },
@@ -35,7 +35,7 @@
       "value": 2,
       "epoch": 0,
       "mode": "mock",
-      "at": 1795.2999999970198,
+      "at": 1783.5,
       "seen": 4,
       "filtered_pct": 50
     },
@@ -44,7 +44,7 @@
       "value": 2,
       "epoch": 0,
       "mode": "mock",
-      "at": 2295.2000000029802,
+      "at": 2284.2999999970198,
       "seen": 5,
       "filtered_pct": 60
     },
@@ -53,7 +53,7 @@
       "value": 2,
       "epoch": 0,
       "mode": "mock",
-      "at": 2789.60000000149,
+      "at": 2783.60000000149,
       "seen": 6,
       "filtered_pct": 66.7
     },
@@ -62,30 +62,30 @@
       "value": 2,
       "epoch": 1,
       "mode": "mock",
-      "at": 3294.2000000029802,
+      "at": 3280.39999999851,
       "seen": 7,
       "filtered_pct": 71.4
     },
     {
       "name": "endpoint_to_server_audio_ms",
-      "value": 61.55,
+      "value": 62.1,
       "epoch": 1,
       "mode": "mock",
-      "at": 3347.89999999851
+      "at": 3334.2999999970198
     },
     {
       "name": "ttfab_detected_end_ms",
-      "value": 273.64166666815663,
+      "value": 275.14166666815663,
       "epoch": 1,
       "mode": "mock",
-      "at": 3349.89999999851
+      "at": 3336.10000000149
     },
     {
       "name": "visual_selection",
       "value": 2,
       "epoch": 1,
       "mode": "mock",
-      "at": 3790.10000000149,
+      "at": 3780.60000000149,
       "seen": 8,
       "filtered_pct": 75
     },
@@ -94,7 +94,7 @@
       "value": 2,
       "epoch": 1,
       "mode": "mock",
-      "at": 4288.89999999851,
+      "at": 4279.20000000298,
       "seen": 9,
       "filtered_pct": 77.8
     },
@@ -103,15 +103,15 @@
       "value": 0.10000000149011612,
       "epoch": 1,
       "mode": "mock",
-      "at": 4449.89999999851,
+      "at": 4420.10000000149,
       "source": "button"
     },
     {
       "name": "cancel_ack_rtt_ms",
-      "value": 1.1999999955296516,
+      "value": 1.1000000014901161,
       "epoch": 1,
       "mode": "mock",
-      "at": 4451.29999999702
+      "at": 4421.5
     }
   ]
 }

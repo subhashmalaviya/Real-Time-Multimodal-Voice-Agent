@@ -1,8 +1,11 @@
-# Live evaluation protocol — not yet executed
+# Live evaluation protocol
 
-The live API adapter is implemented and covered by fake-socket protocol tests.
-Those tests cannot establish that an account has model access or validate a live
-service response. No live results are included because no API key was available.
+Both live API adapters (`GeminiLiveProvider` and `RealtimeProvider`) are implemented
+and covered by fake-socket protocol tests. An initial 30-run live benchmark was
+executed against `gemini-2.5-flash-native-audio-preview-12-2025` (`benchmarks/live.json`),
+and interactive browser sessions were exercised against `gemini-3.1-flash-live-preview`.
+OpenAI Realtime live runs, multi-case visual/memory scoring, and physical acoustic
+loopback measurements remain to be executed.
 
 ## Latency and interruption
 

@@ -17,27 +17,29 @@ To eliminate the 2.5–5.0 second latency of sequential ASR → LLM → TTS pipe
    Continuous camera frames (2 fps client sampling, 5 fps server admission ceiling) are validated, EXIF-normalized, resized to at most 640×480, and scored via 32×24 RGB thumbnail mean absolute difference (`0.055` threshold, `0.8 s` cooldown, `3.0 s` heartbeat refresh) inside a worker thread behind a single-slot latest-frame-wins queue (`maxsize=1`). The live provider maintains at most 3 visual messages in context (`conversation.item.delete` on older frames), saving compute and bounding vision tokens without losing scene changes.
 4. **Pipelined Streaming Multimodal Inference (`app/providers/gemini_live.py`, `app/providers/realtime.py`, `app/providers/mock.py`):**
    Instead of chaining separate ASR, LLM, and TTS calls, `GeminiLiveProvider` (Gemini Multimodal Live `BidiGenerateContent`) and `RealtimeProvider` (OpenAI Realtime) keep a persistent WebSocket session open, continuously stream audio (resampled to 16 kHz for Gemini or 24 kHz for OpenAI) and selected JPEG camera frames, signal turn end at VAD endpoint, and forward 24 kHz PCM output audio chunks immediately to the Web Audio scheduler (`12 ms` lookahead margin). A deterministic `MockProvider` streams prerecorded PCM responses in 40 ms chunks to exercise the complete transport, VAD, vision filter, and playback pipeline offline.
-5. **Sub-150 ms Epoch-Based Barge-In (`app/session.py`, `web/app.js`, `web/capture-worklet.js`):**
-   Interruption operates on two fast paths: local AudioWorklet energy onset immediately stops all scheduled `AudioBufferSourceNode` instances (`local_stop_dispatch_ms` 0.0–0.1 ms), while server VAD immediately marks the active generation `epoch` inactive, sends `interrupted`, cancels the local task, issues `response.cancel` (including handling races before `response.created`), and truncates unheard context via `conversation.item.truncate` using the client's `played_ms` cursor. Stale-epoch packets are dropped on both client and server.
+5. **Sub-150 ms Epoch-Based Barge-In & Echo Guard (`app/session.py`, `web/app.js`, `web/capture-worklet.js`):**
+   Interruption operates on two fast paths: local AudioWorklet energy onset immediately stops all scheduled `AudioBufferSourceNode` instances (`local_stop_dispatch_ms` 0.0–0.2 ms), while server VAD immediately marks the active generation `epoch` inactive, sends `interrupted`, cancels the local task, issues `response.cancel` (for OpenAI Realtime) or drops stale turns cleanly, and clears unheard playback queues. An **Echo guard: ON** toggle (default for laptop speakers; toggleable to **Hands-free barge-in** for headphones) prevents speaker-to-mic acoustic echo from triggering self-interruption loops while keeping instant **■ Interrupt** / `Space` cancellation available.
 6. **Verification, Benchmarking & Packaging (`tests/`, `scripts/`, `benchmarks/`, `demo/`):**
-   Verified with 19 automated pytest tests, 30-run paced offline TTFAB and barge-in benchmarks (`benchmarks/mock.json`), synthetic filter/VAD probes (`benchmarks/filters.json`), Chromium playback and fake-device capture checks (`benchmarks/browser.json`, `benchmarks/capture.json`), a 20-second recorded simulation demo with audio (`demo/pulse-demo.mp4`), Docker/Compose setup, and SHA-256 submission packaging (`scripts/package.py`).
+   Verified with 22 automated pytest tests, 30-run paced offline TTFAB and barge-in benchmarks (`benchmarks/mock.json`), a 30-run live Gemini API benchmark (`benchmarks/live.json`), synthetic filter/VAD probes (`benchmarks/filters.json`), Chromium playback and fake-device capture checks (`benchmarks/browser.json`, `benchmarks/capture.json`), a 20-second recorded simulation demo with audio (`demo/pulse-demo.mp4`), Docker/Compose setup, and SHA-256 submission packaging (`scripts/package.py`).
 
 ## Result and evidence status
 
 Pulse implements continuous microphone and webcam ingestion, dynamic frame
-selection, a persistent multimodal inference connection, streamed PCM playback,
-and coordinated generation/playback cancellation. A browser console exposes the
-conversation, video, filtering decisions, and latency measurements.
+selection, persistent multimodal inference connections (Gemini Live and OpenAI
+Realtime), streamed PCM playback, and coordinated generation/playback cancellation.
+A browser console exposes the conversation, video, filtering decisions, Echo guard,
+and latency measurements.
 
 The deliverable contains the source, a functioning offline simulation, a recorded
-simulation with audio, automated tests, raw benchmark results, a configurable live
-provider, and reproducible local/container setup.
+simulation with audio, 22 automated tests, raw offline and live Gemini benchmark
+results, and reproducible local/container setup.
 
-The measured results below are from the **offline simulation**. The live adapter
-has protocol contract tests, but a provider API key was not available during
-preparation. Live model latency, visual-verbal accuracy, cross-turn reasoning, and
-physical acoustic cancellation remain to be validated. The report does not claim
-that the live challenge latency target has been achieved.
+The offline transport and VAD benchmark meets the sub-500 ms TTFAB and sub-150 ms
+cancellation targets locally. A 30-run live benchmark was also executed against
+Gemini Live (`benchmarks/live.json`); live interruption acknowledgement met `<150 ms`,
+while live cloud TTFAB exceeded `<500 ms` due to public-internet RTT and cloud
+audio-generation latency. OpenAI Realtime and Docker builds remain unexecuted in this
+environment. The report does not claim that live cloud TTFAB has achieved sub-500 ms.
 
 ## Architecture
 
@@ -159,30 +161,50 @@ visible and require an explicit reconnect rather than an invisible speech replay
 
 Run environment: Linux x86-64, Python 3.12.3, localhost transport, headless Chrome;
 full environment/version strings are recorded in the raw JSON. The final 30-run
-benchmark used one paced synthetic question and an interrupting speech fixture,
-cycling red/green/blue scenes. All 30 trials completed, with no excluded warmups.
+offline benchmark used one paced synthetic question and an interrupting speech
+fixture, cycling red/green/blue scenes. All 30 trials completed, with no excluded warmups.
 
-| Offline metric | p50 | p95 | Maximum |
+| Offline metric (`benchmarks/mock.json`) | p50 | p95 | Maximum |
 | --- | ---: | ---: | ---: |
-| Signal end → first audio byte | 273.546 ms | 274.288 ms | 274.457 ms |
-| Signal end → endpoint event | 211.907 ms | 212.731 ms | 213.983 ms |
-| Endpoint event → first audio byte | 61.287 ms | 62.492 ms | 62.735 ms |
-| Interrupting speech onset → app cancel acknowledgement | 29.438 ms | 30.502 ms | 30.808 ms |
+| Signal end → first audio byte | 273.376 ms | 274.560 ms | 274.870 ms |
+| Signal end → endpoint event | 211.970 ms | 212.670 ms | 212.875 ms |
+| Endpoint event → first audio byte | 61.364 ms | 62.147 ms | 62.367 ms |
+| Interrupting speech onset → app cancel acknowledgement | 49.724 ms | 50.404 ms | 50.934 ms |
 
 Raw data: `benchmarks/mock.json`. Every run received zero old-epoch audio chunks
 after the cancellation acknowledgement. These measurements establish that the
 local simulation and transport fit the requested latency envelope; they do not
 establish live provider latency or remote GPU cancellation time.
 
-The Chromium playback run recorded two detected-end speech TTFAB estimates near
-261–262 ms and software playback-stop dispatch at 0.0–0.1 ms (rounded). These
-values exclude physical output-device buffer drain. The stronger fixture timing
+### Live Gemini API measurements
+
+A 30-run paced live benchmark was executed against `gemini-2.5-flash-native-audio-preview-12-2025`
+(`benchmarks/live.json`, 30/30 completed, `0` failures, `0` stale audio chunks):
+
+| Live metric (`benchmarks/live.json`) | p50 | p95 | Maximum |
+| --- | ---: | ---: | ---: |
+| Signal end → first audio byte | 3,047.337 ms | 4,249.222 ms | 5,134.145 ms |
+| Signal end → endpoint event | 212.254 ms | 212.959 ms | 213.094 ms |
+| Endpoint event → first audio byte | 2,835.385 ms | 4,036.196 ms | 4,921.747 ms |
+| Interrupting speech onset → app cancel acknowledgement | 29.628 ms | 31.110 ms | 31.797 ms |
+
+Following the `benchmarks/live.json` run, `GeminiLiveProvider` was updated to
+default to `gemini-3.1-flash-live-preview` with `thinkingLevel: "MINIMAL"`,
+`VAD_SILENCE_MS=140`, and `contextWindowCompression` (`slidingWindow.targetTokens: 4000`),
+and a live browser webcam/mic session observed `endpoint_to_server_audio_ms` of
+`896–1,260 ms` in early turns (climbing to `1,619–2,208 ms` before compression was
+added). Sub-500 ms live TTFAB was not reached over residential internet due to
+cross-region RTT and cloud audio-synthesis latency.
+
+The Chromium playback run (`benchmarks/browser.json`) recorded two detected-end
+speech TTFAB estimates at `267.3 ms` and software playback-stop dispatch at `0.2 ms`.
+These values exclude physical output-device buffer drain. The stronger fixture timing
 above includes a known signal-end reference; see `docs/BENCHMARKS.md`.
 
-The synthetic visual probe retained 20 of 100 frames, reducing image selection by
-80%, while retaining all five known scene transitions. Median processing was
-about 2.9 ms/frame and p95 about 4.5 ms/frame on this machine. This is a controlled
-color/motion experiment, not semantic event recall on real video.
+The synthetic visual probe (`benchmarks/filters.json`) retained 20 of 100 frames,
+reducing image selection by 80%, while retaining all five known scene transitions.
+Median processing was `2.68 ms/frame` and p95 `3.70 ms/frame` on this machine. This is
+a controlled color/motion experiment, not semantic event recall on real video.
 
 Clean speech and speech mixed with seeded white noise at PCM standard deviations
 100 and 500 each produced one start/end pair in the final probe. Noise-only input
@@ -191,7 +213,7 @@ human-speaker VAD precision or recall score is asserted.
 
 ## Verification and reproducibility
 
-- **21 automated tests:** VAD onset/pre-roll/endpoint, quiet-noise rejection,
+- **22 automated tests:** VAD onset/pre-roll/endpoint, quiet-noise rejection,
   malformed PCM, scene-change retention, refresh/rate limits, image validation,
   latest-frame replacement, generation cancellation, stale-event rejection,
   socket lifecycle, origin checks, and fake-provider protocol/cancellation races

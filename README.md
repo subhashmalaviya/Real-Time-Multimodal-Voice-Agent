@@ -10,7 +10,7 @@ streamed audio output, conversation memory, and interruption handling.
 - **Live:** Gemini Multimodal Live (`BidiGenerateContent`) or OpenAI Realtime native audio + image reasoning, configured with your server-side API key (`GEMINI_API_KEY` or `OPENAI_API_KEY`).
 - **Offline simulation:** included synthetic speech recordings and a color heuristic exercise the actual transport, VAD, visual filtering, playback, and cancellation. This mode does not understand spoken questions or perform AI reasoning.
 
-**Evidence status:** automated tests, local simulation benchmarks, and the included simulation video were executed. No API key was available during preparation, so live-provider TTFAB, visual-verbal accuracy, and hardware acoustic cancellation are **unverified**. Sub-500 ms TTFAB and sub-150 ms interruption are evaluation targets, not unconditional claims.
+**Evidence status:** automated tests (`22` passing), local 30-run offline benchmarks (`274.6 ms` p95 TTFAB, `50.4 ms` p95 cancel ack), Chromium capture/playback checks, and a 30-run Gemini Live benchmark ([benchmarks/live.json](benchmarks/live.json), `31.1 ms` p95 app cancel ack; `4,249 ms` p95 cloud TTFAB) were executed. Sub-500 ms TTFAB was achieved in the offline transport/VAD benchmark; live cloud TTFAB depends on network RTT and provider inference latency. Physical hardware acoustic cancellation and OpenAI Realtime live runs remain unverified.
 
 ![Pulse console](demo/console-active.png)
 

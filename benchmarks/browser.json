@@ -9,7 +9,7 @@
       "value": 1,
       "epoch": 0,
       "mode": "mock",
-      "at": 1507.2999999970198,
+      "at": 1549.3999999985099,
       "seen": 1,
       "filtered_pct": 0
     },
@@ -18,7 +18,7 @@
       "value": 1,
       "epoch": 0,
       "mode": "mock",
-      "at": 2002.1999999955297,
+      "at": 2055,
       "seen": 2,
       "filtered_pct": 50
     },
@@ -27,7 +27,7 @@
       "value": 1,
       "epoch": 0,
       "mode": "mock",
-      "at": 2506.6999999955297,
+      "at": 2552,
       "seen": 3,
       "filtered_pct": 66.7
     },
@@ -36,7 +36,7 @@
       "value": 1,
       "epoch": 0,
       "mode": "mock",
-      "at": 3011.89999999851,
+      "at": 3051.0999999940395,
       "seen": 4,
       "filtered_pct": 75
     },
@@ -45,7 +45,7 @@
       "value": 1,
       "epoch": 0,
       "mode": "mock",
-      "at": 3499.1999999955297,
+      "at": 3553.89999999851,
       "seen": 5,
       "filtered_pct": 80
     },
@@ -54,7 +54,7 @@
       "value": 1,
       "epoch": 0,
       "mode": "mock",
-      "at": 4006.89999999851,
+      "at": 4055.5,
       "seen": 6,
       "filtered_pct": 83.3
     },
@@ -63,30 +63,30 @@
       "value": 2,
       "epoch": 0,
       "mode": "mock",
-      "at": 4507.69999999553,
+      "at": 4558.69999999553,
       "seen": 7,
       "filtered_pct": 71.4
     },
     {
       "name": "endpoint_to_server_audio_ms",
-      "value": 61.79,
+      "value": 61.43,
       "epoch": 1,
       "mode": "mock",
-      "at": 4693.69999999553
+      "at": 4722.69999999553
     },
     {
       "name": "ttfab_detected_end_ms",
-      "value": 266.59999999403954,
+      "value": 267.29999999701977,
       "epoch": 1,
       "mode": "mock",
-      "at": 4695.0999999940395
+      "at": 4724.29999999702
     },
     {
       "name": "visual_selection",
       "value": 2,
       "epoch": 1,
       "mode": "mock",
-      "at": 5010.69999999553,
+      "at": 5049.5999999940395,
       "seen": 8,
       "filtered_pct": 75
     },
@@ -95,7 +95,7 @@
       "value": 2,
       "epoch": 1,
       "mode": "mock",
-      "at": 5507.69999999553,
+      "at": 5556.29999999702,
       "seen": 9,
       "filtered_pct": 77.8
     },
@@ -104,31 +104,31 @@
       "value": 2,
       "epoch": 1,
       "mode": "mock",
-      "at": 6009.79999999702,
+      "at": 6056.0999999940395,
       "seen": 10,
       "filtered_pct": 80
     },
     {
       "name": "local_stop_dispatch_ms",
-      "value": 0.10000000149011612,
+      "value": 0.20000000298023224,
       "epoch": 1,
       "mode": "mock",
-      "at": 6346.19999999553,
+      "at": 6374.39999999851,
       "source": "guided interruption"
     },
     {
       "name": "cancel_ack_rtt_ms",
-      "value": 1.1000000014901161,
+      "value": 1.5,
       "epoch": 1,
       "mode": "mock",
-      "at": 6347.69999999553
+      "at": 6376.29999999702
     },
     {
       "name": "visual_selection",
       "value": 3,
       "epoch": 1,
       "mode": "mock",
-      "at": 6512.0999999940395,
+      "at": 6560.5999999940395,
       "seen": 11,
       "filtered_pct": 72.7
     },
@@ -137,7 +137,7 @@
       "value": 3,
       "epoch": 1,
       "mode": "mock",
-      "at": 7010.89999999851,
+      "at": 7053.69999999553,
       "seen": 12,
       "filtered_pct": 75
     },
@@ -146,7 +146,7 @@
       "value": 3,
       "epoch": 1,
       "mode": "mock",
-      "at": 7527.5,
+      "at": 7550.19999999553,
       "seen": 13,
       "filtered_pct": 76.9
     },
@@ -155,7 +155,7 @@
       "value": 3,
       "epoch": 1,
       "mode": "mock",
-      "at": 8020.69999999553,
+      "at": 8055.0999999940395,
       "seen": 14,
       "filtered_pct": 78.6
     },
@@ -164,7 +164,7 @@
       "value": 3,
       "epoch": 1,
       "mode": "mock",
-      "at": 8523.59999999404,
+      "at": 8551.39999999851,
       "seen": 15,
       "filtered_pct": 80
     },
@@ -173,39 +173,39 @@
       "value": 3,
       "epoch": 1,
       "mode": "mock",
-      "at": 9021.69999999553,
+      "at": 9056.5,
       "seen": 16,
       "filtered_pct": 81.2
     },
     {
       "name": "visual_selection",
-      "value": 4,
+      "value": 3,
       "epoch": 1,
       "mode": "mock",
-      "at": 9525.79999999702,
+      "at": 9551.89999999851,
       "seen": 17,
-      "filtered_pct": 76.5
+      "filtered_pct": 82.4
     },
     {
       "name": "endpoint_to_server_audio_ms",
-      "value": 60.77,
+      "value": 61.04,
       "epoch": 2,
       "mode": "mock",
-      "at": 9839.69999999553
+      "at": 9872
     },
     {
       "name": "ttfab_detected_end_ms",
-      "value": 263.1000000014901,
+      "value": 267.30000000447035,
       "epoch": 2,
       "mode": "mock",
-      "at": 9839.89999999851
+      "at": 9872.5
     },
     {
       "name": "visual_selection",
       "value": 4,
       "epoch": 2,
       "mode": "mock",
-      "at": 10024.09999999404,
+      "at": 10050.19999999553,
       "seen": 18,
       "filtered_pct": 77.8
     },
@@ -214,7 +214,7 @@
       "value": 4,
       "epoch": 2,
       "mode": "mock",
-      "at": 10503.39999999851,
+      "at": 10547.69999999553,
       "seen": 19,
       "filtered_pct": 78.9
     },
@@ -223,7 +223,7 @@
       "value": 4,
       "epoch": 2,
       "mode": "mock",
-      "at": 11006.79999999702,
+      "at": 11054.5,
       "seen": 20,
       "filtered_pct": 80
     },
@@ -232,7 +232,7 @@
       "value": 4,
       "epoch": 2,
       "mode": "mock",
-      "at": 11507,
+      "at": 11556.79999999702,
       "seen": 21,
       "filtered_pct": 81
     },
@@ -241,7 +241,7 @@
       "value": 4,
       "epoch": 2,
       "mode": "mock",
-      "at": 12010.29999999702,
+      "at": 12048.79999999702,
       "seen": 22,
       "filtered_pct": 81.8
     },
@@ -250,7 +250,7 @@
       "value": 4,
       "epoch": 2,
       "mode": "mock",
-      "at": 12506.89999999851,
+      "at": 12546.69999999553,
       "seen": 23,
       "filtered_pct": 82.6
     },
@@ -259,7 +259,7 @@
       "value": 5,
       "epoch": 2,
       "mode": "mock",
-      "at": 13010.69999999553,
+      "at": 13054,
       "seen": 24,
       "filtered_pct": 79.2
     },
@@ -268,7 +268,7 @@
       "value": 5,
       "epoch": 2,
       "mode": "mock",
-      "at": 13506.79999999702,
+      "at": 13555.5,
       "seen": 25,
       "filtered_pct": 80
     },
@@ -277,7 +277,7 @@
       "value": 5,
       "epoch": 2,
       "mode": "mock",
-      "at": 14009.89999999851,
+      "at": 14050,
       "seen": 26,
       "filtered_pct": 80.8
     },
@@ -286,38 +286,38 @@
       "value": 5,
       "epoch": 2,
       "mode": "mock",
-      "at": 14505,
+      "at": 14544,
       "seen": 27,
       "filtered_pct": 81.5
     },
     {
       "name": "local_stop_dispatch_ms",
-      "value": 0,
+      "value": 0.10000000149011612,
       "epoch": 2,
       "mode": "mock",
-      "at": 14595.79999999702,
+      "at": 14623.19999999553,
       "source": "button"
     },
     {
       "name": "cancel_ack_rtt_ms",
-      "value": 0.8999999985098839,
+      "value": 1.1000000014901161,
       "epoch": 2,
       "mode": "mock",
-      "at": 14596.89999999851
+      "at": 14624.5
     },
     {
       "name": "endpoint_to_server_audio_ms",
-      "value": 60.78,
+      "value": 60.85,
       "epoch": 3,
       "mode": "mock",
-      "at": 14957.19999999553
+      "at": 15008.19999999553
     },
     {
       "name": "visual_selection",
       "value": 5,
       "epoch": 3,
       "mode": "mock",
-      "at": 15003.89999999851,
+      "at": 15058,
       "seen": 28,
       "filtered_pct": 82.1
     },
@@ -326,31 +326,31 @@
       "value": 5,
       "epoch": 3,
       "mode": "mock",
-      "at": 15499.29999999702,
+      "at": 15555,
       "seen": 29,
       "filtered_pct": 82.8
     },
     {
       "name": "local_stop_dispatch_ms",
-      "value": 0.10000000149011612,
+      "value": 0,
       "epoch": 3,
       "mode": "mock",
-      "at": 15816.79999999702,
+      "at": 15859.89999999851,
       "source": "button"
     },
     {
       "name": "cancel_ack_rtt_ms",
-      "value": 1.3999999985098839,
+      "value": 1.7999999970197678,
       "epoch": 3,
       "mode": "mock",
-      "at": 15818.29999999702
+      "at": 15861.79999999702
     },
     {
       "name": "visual_selection",
       "value": 5,
       "epoch": 3,
       "mode": "mock",
-      "at": 16010.09999999404,
+      "at": 16044.29999999702,
       "seen": 30,
       "filtered_pct": 83.3
     },
@@ -359,7 +359,7 @@
       "value": 6,
       "epoch": 3,
       "mode": "mock",
-      "at": 16504.39999999851,
+      "at": 16555.69999999553,
       "seen": 31,
       "filtered_pct": 80.6
     },
@@ -368,7 +368,7 @@
       "value": 6,
       "epoch": 3,
       "mode": "mock",
-      "at": 17007.29999999702,
+      "at": 17051.89999999851,
       "seen": 32,
       "filtered_pct": 81.2
     }
