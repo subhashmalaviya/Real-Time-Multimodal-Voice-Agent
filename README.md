@@ -7,7 +7,7 @@ streamed audio output, conversation memory, and interruption handling.
 
 **Two explicit modes:**
 
-- **Live:** OpenAI Realtime native audio + image reasoning, configured with your server-side API key.
+- **Live:** Gemini Multimodal Live (`BidiGenerateContent`) or OpenAI Realtime native audio + image reasoning, configured with your server-side API key (`GEMINI_API_KEY` or `OPENAI_API_KEY`).
 - **Offline simulation:** included synthetic speech recordings and a color heuristic exercise the actual transport, VAD, visual filtering, playback, and cancellation. This mode does not understand spoken questions or perform AI reasoning.
 
 **Evidence status:** automated tests, local simulation benchmarks, and the included simulation video were executed. No API key was available during preparation, so live-provider TTFAB, visual-verbal accuracy, and hardware acoustic cancellation are **unverified**. Sub-500 ms TTFAB and sub-150 ms interruption are evaluation targets, not unconditional claims.
@@ -33,13 +33,13 @@ The simulation sends a real prerecorded question through the 20 ms PCM protocol 
 
 ## Use a live model
 
-1. Copy `.env.example` to `.env` and set `OPENAI_API_KEY`. A funded API account with access to the configured realtime model is required.
-2. Keep `OPENAI_MODEL=gpt-realtime`, or specify an image-capable Realtime GA model available to your account. Restart the server after changing environment settings.
+1. Copy `.env.example` to `.env` and set either `GEMINI_API_KEY` (default `GEMINI_MODEL=gemini-2.5-flash-native-audio-preview-12-2025`, `GEMINI_VOICE=Aoede`) or `OPENAI_API_KEY` (`OPENAI_MODEL=gpt-realtime`).
+2. Keep `LIVE_PROVIDER=auto` (uses Gemini if `GEMINI_API_KEY` is set, otherwise OpenAI), or set `LIVE_PROVIDER=gemini|openai`. Restart the server after changing environment settings.
 3. Select **Live model**, click **Start session**, then **Enable camera & mic**. Grant browser permission.
 4. Hold an object in front of the camera and ask a question. Ask a follow-up to test conversation memory. Speak while Pulse is answering to interrupt it.
 5. Use **Export session metrics** to save the measurements. Wear headphones when testing barge-in to avoid speaker-to-microphone echo.
 
-Camera images and microphone speech are sent to the configured OpenAI service in Live mode. The API key stays on the server. In Offline mode all processing stays local. The application does not persist user media or conversation transcripts; the browser displays the current session and exports metrics only on request. Provider-side data handling is governed by your API account settings.
+Camera images and microphone speech are sent to the configured provider (Google Gemini Live or OpenAI Realtime) in Live mode. The API key stays on the server. In Offline mode all processing stays local. The application does not persist user media or conversation transcripts; the browser displays the current session and exports metrics only on request. Provider-side data handling is governed by your API account settings.
 
 Camera/microphone access requires localhost or HTTPS. For remote deployment, terminate HTTPS/WSS at a reverse proxy, set `ALLOWED_ORIGINS` to its exact origin, and add authentication and per-user rate limits. The provided configuration is deliberately bound to localhost for review, not intended as an unauthenticated public service. The application does not silently reconnect or replay speech after a provider failure; start a fresh session.
 

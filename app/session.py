@@ -6,8 +6,7 @@ import time
 from contextlib import suppress
 from uuid import uuid4
 
-from app.providers.mock import MockProvider
-from app.providers.realtime import RealtimeProvider
+from app.providers import create_provider
 from app.vad import VoiceDetector
 from app.vision import VisualBuffer
 
@@ -16,7 +15,7 @@ class Session:
     def __init__(self, websocket, mode):
         self.id = uuid4().hex
         self.ws, self.mode = websocket, mode
-        self.provider = (MockProvider if mode == "mock" else RealtimeProvider)(self.provider_event)
+        self.provider = create_provider(mode, self.provider_event)
         self.vad = VoiceDetector()
         self.vision = VisualBuffer()
         self.frames = asyncio.Queue(maxsize=1)

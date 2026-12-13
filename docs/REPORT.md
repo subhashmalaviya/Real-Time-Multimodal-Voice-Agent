@@ -15,8 +15,8 @@ To eliminate the 2.5–5.0 second latency of sequential ASR → LLM → TTS pipe
    Incoming 24 kHz PCM is resampled in an analysis copy to 16 kHz for `webrtcvad` (mode 2) combined with an adaptive RMS energy floor, 2-frame onset hysteresis, 160 ms pre-roll ring buffer, and 200 ms endpoint hangover (10 negative frames), balancing fast turn completion against stationary background noise rejection.
 3. **Dynamic Visual Buffering & Context Bounding (`app/vision.py`, `app/providers/realtime.py`):**
    Continuous camera frames (2 fps client sampling, 5 fps server admission ceiling) are validated, EXIF-normalized, resized to at most 640×480, and scored via 32×24 RGB thumbnail mean absolute difference (`0.055` threshold, `0.8 s` cooldown, `3.0 s` heartbeat refresh) inside a worker thread behind a single-slot latest-frame-wins queue (`maxsize=1`). The live provider maintains at most 3 visual messages in context (`conversation.item.delete` on older frames), saving compute and bounding vision tokens without losing scene changes.
-4. **Pipelined Streaming Multimodal Inference (`app/providers/realtime.py`, `app/providers/mock.py`):**
-   Instead of chaining separate ASR, LLM, and TTS calls, `RealtimeProvider` keeps a persistent WebSocket session open to the OpenAI Realtime API (`output_modalities: ["audio"]`), continuously appends 24 kHz PCM audio and selected camera frames, commits the turn at VAD endpoint, and forwards `response.output_audio.delta` chunks immediately to the Web Audio scheduler (`12 ms` lookahead margin). A deterministic `MockProvider` streams prerecorded PCM responses in 40 ms chunks to exercise the complete transport, VAD, vision filter, and playback pipeline offline.
+4. **Pipelined Streaming Multimodal Inference (`app/providers/gemini_live.py`, `app/providers/realtime.py`, `app/providers/mock.py`):**
+   Instead of chaining separate ASR, LLM, and TTS calls, `GeminiLiveProvider` (Gemini Multimodal Live `BidiGenerateContent`) and `RealtimeProvider` (OpenAI Realtime) keep a persistent WebSocket session open, continuously stream audio (resampled to 16 kHz for Gemini or 24 kHz for OpenAI) and selected JPEG camera frames, signal turn end at VAD endpoint, and forward 24 kHz PCM output audio chunks immediately to the Web Audio scheduler (`12 ms` lookahead margin). A deterministic `MockProvider` streams prerecorded PCM responses in 40 ms chunks to exercise the complete transport, VAD, vision filter, and playback pipeline offline.
 5. **Sub-150 ms Epoch-Based Barge-In (`app/session.py`, `web/app.js`, `web/capture-worklet.js`):**
    Interruption operates on two fast paths: local AudioWorklet energy onset immediately stops all scheduled `AudioBufferSourceNode` instances (`local_stop_dispatch_ms` 0.0–0.1 ms), while server VAD immediately marks the active generation `epoch` inactive, sends `interrupted`, cancels the local task, issues `response.cancel` (including handling races before `response.created`), and truncates unheard context via `conversation.item.truncate` using the client's `played_ms` cursor. Stale-epoch packets are dropped on both client and server.
 6. **Verification, Benchmarking & Packaging (`tests/`, `scripts/`, `benchmarks/`, `demo/`):**
@@ -191,10 +191,11 @@ human-speaker VAD precision or recall score is asserted.
 
 ## Verification and reproducibility
 
-- **19 automated tests:** VAD onset/pre-roll/endpoint, quiet-noise rejection,
+- **21 automated tests:** VAD onset/pre-roll/endpoint, quiet-noise rejection,
   malformed PCM, scene-change retention, refresh/rate limits, image validation,
   latest-frame replacement, generation cancellation, stale-event rejection,
-  socket lifecycle, origin checks, and fake-provider protocol/cancellation races.
+  socket lifecycle, origin checks, and fake-provider protocol/cancellation races
+  for both OpenAI Realtime and Gemini Live (`BidiGenerateContent`).
 - **Browser scenario:** actual PCM playback, red-to-blue visual update, interrupt,
   new-generation recovery, mobile layout, JavaScript error checks, and metrics.
 - **Capture scenario:** Chromium fake camera and microphone through real

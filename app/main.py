@@ -29,7 +29,9 @@ async def index():
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "live_available": bool(settings.api_key), "model": settings.model,
+    return {"status": "ok", "live_available": bool(settings.active_live_provider),
+            "live_provider": settings.active_live_provider,
+            "model": settings.active_live_model,
             "sessions": len(sessions)}
 
 
