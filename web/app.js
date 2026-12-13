@@ -28,7 +28,11 @@ let inputKind = "audio",
   demoRunning = false;
 let sessionMode = "mock",
   inputPump = false,
-  lastError = null;
+  lastError = null,
+  playbackTailUntil = 0,
+  lastSpeakerRms = 0;
+const micPreroll = [],
+  SILENCE_PCM = new ArrayBuffer(960);
 const scene = $("scene"),
   ctx = scene.getContext("2d");
 for (let i = 0; i < 9; i++)
@@ -147,6 +151,19 @@ async function initAudio() {
     audio = new AudioContext({ sampleRate: 24000, latencyHint: "interactive" });
   await audio.resume();
 }
+function isPlaybackActive() {
+  return Boolean(
+    audio && (sources.length > 0 || audio.currentTime < playbackTailUntil),
+  );
+}
+function syncCapturePlayback() {
+  if (!capture) return;
+  const playing = isPlaybackActive();
+  capture.port.postMessage({
+    playing,
+    speakerRms: playing ? lastSpeakerRms : 0,
+  });
+}
 function flushPlayback() {
   const now = audio?.currentTime || 0;
   let played = 0;
@@ -163,6 +180,10 @@ function flushPlayback() {
   sources = [];
   timeline = [];
   nextPlay = now;
+  playbackTailUntil = audio ? now + 0.2 : 0;
+  lastSpeakerRms = 0;
+  syncCapturePlayback();
+  setTimeout(syncCapturePlayback, 220);
   return { item_id: currentItem, played_ms: Math.floor(played) };
 }
 function interrupt(source = "button", notify = true) {
@@ -196,7 +217,14 @@ function play(event) {
   const pcm = new Int16Array(buffer),
     chunk = audio.createBuffer(1, pcm.length, 24000),
     channel = chunk.getChannelData(0);
-  for (let i = 0; i < pcm.length; i++) channel[i] = pcm[i] / 32768;
+  let sumSq = 0;
+  for (let i = 0; i < pcm.length; i++) {
+    const s = pcm[i] / 32768;
+    channel[i] = s;
+    sumSq += s * s;
+  }
+  const chunkRms = Math.sqrt(sumSq / Math.max(1, pcm.length));
+  lastSpeakerRms = lastSpeakerRms * 0.6 + chunkRms * 0.4;
   if (!firstByte) {
     firstByte = true;
     if (endClientMs !== null) {
@@ -222,12 +250,19 @@ function play(event) {
   source.connect(audio.destination);
   const start = Math.max(audio.currentTime + 0.012, nextPlay);
   nextPlay = start + chunk.duration;
+  playbackTailUntil = nextPlay + 0.3;
   sources.push(source);
   timeline.push({ start, duration: chunk.duration, item: currentItem });
+  syncCapturePlayback();
   source.onended = () => {
     sources = sources.filter((s) => s !== source);
     source.disconnect();
     if (!sources.length && !generationActive) state("Listening");
+    if (!sources.length) {
+      playbackTailUntil = Math.max(playbackTailUntil, audio.currentTime + 0.25);
+      syncCapturePlayback();
+      setTimeout(syncCapturePlayback, 260);
+    }
   };
   source.start(start);
   state("Speaking", true);
@@ -428,12 +463,25 @@ async function enableDevices() {
   muteNode.connect(audio.destination);
   capture.port.onmessage = ({ data }) => {
     if (inputPump) return;
-    if (data.started && (generationActive || sources.length))
+    const endTime =
+      performance.now() - Math.max(0, audio.currentTime - data.endTime) * 1000;
+    const playing = isPlaybackActive();
+    syncCapturePlayback();
+    if (data.started && (generationActive || sources.length)) {
       interrupt("local voice onset");
-    sendPCM(
-      data.pcm,
-      performance.now() - Math.max(0, audio.currentTime - data.endTime) * 1000,
-    );
+      for (const frame of micPreroll) sendPCM(frame.pcm, frame.endTime);
+      micPreroll.length = 0;
+      sendPCM(data.pcm, endTime);
+      return;
+    }
+    if (playing && !data.speaking) {
+      micPreroll.push({ pcm: data.pcm, endTime });
+      if (micPreroll.length > 8) micPreroll.shift();
+      sendPCM(SILENCE_PCM, endTime);
+      return;
+    }
+    micPreroll.length = 0;
+    sendPCM(data.pcm, endTime);
   };
   note(
     "Camera and microphone enabled. Use headphones for reliable barge-in. Live camera and voice are sent to the configured provider only in Live mode.",
@@ -445,6 +493,9 @@ function cleanup() {
   ready = false;
   generationActive = false;
   demoRunning = false;
+  playbackTailUntil = 0;
+  lastSpeakerRms = 0;
+  micPreroll.length = 0;
   clearInterval(frameTimer);
   clearInterval(pingTimer);
   flushPlayback();
