@@ -6,6 +6,7 @@ import time
 from contextlib import suppress
 from uuid import uuid4
 
+from app.config import settings
 from app.providers import create_provider
 from app.vad import VoiceDetector
 from app.vision import VisualBuffer
@@ -16,7 +17,7 @@ class Session:
         self.id = uuid4().hex
         self.ws, self.mode = websocket, mode
         self.provider = create_provider(mode, self.provider_event)
-        self.vad = VoiceDetector()
+        self.vad = VoiceDetector(silence_ms=settings.vad_silence_ms if mode == "live" else 200)
         self.vision = VisualBuffer()
         self.frames = asyncio.Queue(maxsize=1)
         self.send_lock = asyncio.Lock()

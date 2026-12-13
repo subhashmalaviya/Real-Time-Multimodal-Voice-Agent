@@ -33,7 +33,7 @@ The simulation sends a real prerecorded question through the 20 ms PCM protocol 
 
 ## Use a live model
 
-1. Copy `.env.example` to `.env` and set either `GEMINI_API_KEY` (default `GEMINI_MODEL=gemini-2.5-flash-native-audio-preview-12-2025`, `GEMINI_VOICE=Aoede`) or `OPENAI_API_KEY` (`OPENAI_MODEL=gpt-realtime`).
+1. Copy `.env.example` to `.env` and set either `GEMINI_API_KEY` (default `GEMINI_MODEL=gemini-3.1-flash-live-preview`, `GEMINI_VOICE=Aoede`) or `OPENAI_API_KEY` (`OPENAI_MODEL=gpt-realtime`).
 2. Keep `LIVE_PROVIDER=auto` (uses Gemini if `GEMINI_API_KEY` is set, otherwise OpenAI), or set `LIVE_PROVIDER=gemini|openai`. Restart the server after changing environment settings.
 3. Select **Live model**, click **Start session**, then **Enable camera & mic**. Grant browser permission.
 4. Hold an object in front of the camera and ask a question. Ask a follow-up to test conversation memory. Speak while Pulse is answering to interrupt it.

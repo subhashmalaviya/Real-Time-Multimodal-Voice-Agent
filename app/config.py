@@ -13,9 +13,10 @@ class Settings:
     model: str = os.getenv("OPENAI_MODEL", "gpt-realtime")
     voice: str = os.getenv("OPENAI_VOICE", "marin")
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
-    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash-native-audio-preview-12-2025")
+    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-live-preview")
     gemini_voice: str = os.getenv("GEMINI_VOICE", "Aoede")
     live_provider: str = os.getenv("LIVE_PROVIDER", "auto").lower()
+    vad_silence_ms: int = int(os.getenv("VAD_SILENCE_MS", "140"))
     allowed_origins: tuple[str, ...] = tuple(os.getenv(
         "ALLOWED_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000"
     ).split(","))

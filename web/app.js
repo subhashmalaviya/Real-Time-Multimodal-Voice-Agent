@@ -594,5 +594,5 @@ fetch("/health")
   .then((r) => r.json())
   .then((data) => {
     if (!data.live_available)
-      log("Live mode requires OPENAI_API_KEY; offline simulation is ready.");
+      log("Live mode requires GEMINI_API_KEY or OPENAI_API_KEY; offline simulation is ready.");
   });
